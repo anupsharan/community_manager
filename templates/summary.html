@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Sentiment Summary</title>
+   <style>
+       body {
+           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+           background-color: #6098ab;
+           color: #333;
+           margin: 0;
+           padding: 20px;
+       }
+       .container {
+           max-width: 800px;
+           margin: 20px auto;
+           padding: 30px;
+           background-color: #ffffff;
+           border-radius: 12px;
+           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+       }
+       h1 {
+           color: #1a73e8; /* Google Blue */
+           border-bottom: 2px solid #e0e0e0;
+           padding-bottom: 10px;
+           font-weight: 500;
+       }
+       h2 {
+           color: #1e8e3e; /* Green */
+           font-weight: 500;
+           margin-top: 25px;
+       }
+       h2.negative {
+           color: #d93025; /* Red */
+       }
+       p {
+           line-height: 1.6;
+           font-size: 16px;
+           color: #5f6368;
+       }
+   </style>
+</head>
+<body>
+   <div class="container">
+       <h1>Weekly Sentiment Summary</h1>
+       <h2>{{ game_name }}</h2>
+
+
+       <hr>
+
+
+       <h2>😊 Positive View</h2>
+       <p>{{ positive_summary }}</p>
+
+
+       <h2 class="negative">😞 Negative View</h2>
+       <p>{{ negative_summary }}</p>
+   </div>
+</body>
+</html>

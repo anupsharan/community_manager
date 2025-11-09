@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+com_env/
+.env
+
+
+# macOS
+.DS_Store
+
+# Google Cloud credentials
+*.json
+chabhi.json
+
+# Docker
+*.tar

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Game Pulse Dashboard</title>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+   <style>
+       :root {
+           --sidebar-bg: #a3b0ec;
+           --main-bg-start: #e0c7f0;
+           --main-bg-end: #cce7ff;
+           --primary-color: #3b82f6;
+           --text-dark: #1f2937;
+           --text-light: #6b7280;
+           --border-color: #e5e7eb;
+           --shadow-color: rgba(0, 0, 0, 0.05);
+           /* New text colors for each section */
+           --glimpse-text-color: #506485;
+           --highlight-text-color: #059669;
+           --lowlight-text-color: #dc2626;
+       }
+       body {
+           font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+           display: flex;
+           margin: 0;
+           height: 100vh;
+           background-color: var(--main-bg-start);
+           background-image: linear-gradient(to right top, var(--main-bg-start), var(--main-bg-end));
+           color: var(--text-dark);
+       }
+       #sidebar {
+           width: 280px;
+           background-color: var(--sidebar-bg);
+           border-right: 1px solid var(--border-color);
+           padding: 25px;
+           box-sizing: border-box;
+           display: flex;
+           flex-direction: column;
+       }
+       #sidebar h2 {
+           font-size: 1.6em;
+           font-weight: 700;
+           color: var(--text-dark);
+           margin-top: 0;
+           margin-bottom: 20px;
+       }
+       #game-list { list-style: none; padding: 0; margin: 0; flex-grow: 1; }
+       #sidebar li {
+           font-weight: 500;
+           padding: 14px 18px;
+           margin-bottom: 8px;
+           border-radius: 8px;
+           cursor: pointer;
+           transition: background-color 0.2s ease, color 0.2s ease;
+       }
+       #sidebar li:hover { background-color: var(--main-bg-start); }
+       #sidebar li.active { background-color: var(--primary-color); color: white; font-weight: 600; }
+       #main-content { flex: 1; padding: 40px; overflow-y: auto; }
+       .content-section {
+           background-color: white;
+           padding: 30px;
+           border-radius: 16px;
+           margin-bottom: 30px;
+           box-shadow: 0 10px 25px -5px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
+           border: 1px solid var(--border-color);
+       }
+       h1 { font-size: 2.8em; font-weight: 700; margin: 0 0 40px 0; }
+       h2 {
+           font-size: 1.8em;
+           font-weight: 600;
+           display: flex;
+           align-items: center;
+           gap: 12px;
+           border-bottom: 1px solid var(--border-color);
+           padding-bottom: 15px;
+           margin-bottom: 20px;
+       }
+       /* Applying new text colors */
+       #results-game-glimpse { color: var(--glimpse-text-color); }
+       #results-highlights { color: var(--highlight-text-color); }
+       #results-lowlights { color: var(--lowlight-text-color); }
+       .results-text { white-space: pre-wrap; line-height: 1.7; font-family: Menlo, Monaco, Consolas, "Courier New", monospace; }
+       .hidden { display: none; }
+       #search-container { margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px; }
+       #search-input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); box-sizing: border-box; font-size: 1em; }
+       #search-button { width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 8px; background-color: var(--text-dark); color: white; font-size: 1em; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease; }
+       #search-button:hover { background-color: var(--primary-color); }
+       .loader { display: flex; justify-content: center; align-items: center; padding: 50px; }
+       .spinner { border: 4px solid rgba(0, 0, 0, 0.1); width: 36px; height: 36px; border-radius: 50%; border-left-color: var(--primary-color); animation: spin 1s ease infinite; }
+       @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+   </style>
+</head>
+<body>
+   <div id="sidebar">
+       <h2>Game Pulse</h2>
+       <ul id="game-list">
+           {% for game in games %}
+           <li onclick="getUpdates('{{ game }}', this)">{{ game }}</li>
+           {% endfor %}
+       </ul>
+       <div id="search-container">
+           <input type="search" id="search-input" placeholder="Search for any game...">
+           <button id="search-button" onclick="searchGame()">Search</button>
+       </div>
+   </div>
+   <div id="main-content">
+       <h1>Game Pulse Dashboard</h1>
+       <div id="welcome-message"><p>Select a game from the sidebar or search to begin.</p></div>
+       <div id="sections-container" class="hidden">
+           <!-- New GameGlimpse Section -->
+           <div class="content-section">
+               <h2>
+                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                   GameGlimpse Agent
+               </h2>
+               <div id="results-game-glimpse" class="results-text"></div>
+           </div>
+           <div class="content-section">
+               <h2>
+                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                   GameOn Agent
+               </h2>
+               <div id="results-highlights" class="results-text"></div>
+           </div>
+           <div class="content-section">
+               <h2>
+                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                   GlitchWatch Agent
+               </h2>
+               <div id="results-lowlights" class="results-text"></div>
+           </div>
+       </div>
+   </div>
+
+
+   <script>
+       const gameGlimpseDiv = document.getElementById('results-game-glimpse');
+       const highlightsDiv = document.getElementById('results-highlights');
+       const lowlightsDiv = document.getElementById('results-lowlights');
+       const welcomeMessage = document.getElementById('welcome-message');
+       const sectionsContainer = document.getElementById('sections-container');
+       const searchInput = document.getElementById('search-input');
+       let activeListItem = null;
+
+
+       // --- New helper function to convert URLs into clickable links ---
+      // --- Updated helper function to better handle URLs ---
+       function linkify(text) {
+           // This new regex specifically avoids including trailing punctuation in the URL
+           const urlRegex = /(https?:\/\/[^\s()<>]+[^\s`!()\[\]{};:'".,<>?«»“”‘’])/g;
+           return text.replace(urlRegex, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+       }
+
+
+       function searchGame() {
+           const gameName = searchInput.value.trim();
+           if (gameName) getUpdates(gameName, null);
+       }
+       searchInput.addEventListener('keyup', (event) => { if (event.key === 'Enter') searchGame(); });
+
+
+       async function getUpdates(gameName, element) {
+           welcomeMessage.classList.add('hidden');
+           sectionsContainer.classList.remove('hidden');
+           gameGlimpseDiv.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+           highlightsDiv.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+           lowlightsDiv.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+          
+           if (activeListItem) activeListItem.classList.remove('active');
+           if (element) {
+               element.classList.add('active');
+               activeListItem = element;
+           } else {
+               activeListItem = null;
+           }
+
+
+           try {
+               const response = await fetch(`/get_updates/${gameName}`, { method: 'POST' });
+               const results = await response.json();
+              
+               if (!response.ok) throw new Error(results.detail || 'An unknown server error occurred.');
+              
+               // --- Use innerHTML with the linkify function to render links ---
+               gameGlimpseDiv.innerHTML = linkify(results.game_glimpse || "No game history found.");
+               highlightsDiv.innerHTML = linkify(results.highlights || "No highlights found.");
+               lowlightsDiv.innerHTML = linkify(results.lowlights || "No lowlights found.");
+
+
+           } catch (error) {
+               console.error("Failed to fetch updates:", error);
+               gameGlimpseDiv.innerText = `An error occurred: ${error.message}`;
+               highlightsDiv.innerText = "Failed to load highlights.";
+               lowlightsDiv.innerText = "Failed to load lowlights.";
+           }
+       }
+   </script>
+</body>
+</html>
